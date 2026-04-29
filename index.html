@@ -1,0 +1,1777 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>単語ブースター</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #657083;
+      --line: #d9e1ec;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eaf1ff;
+      --yellow: #f8c33a;
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f59e0b;
+      --shadow: 0 18px 45px rgba(24, 39, 75, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 22px 0 40px;
+    }
+
+    .topbar {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #111827;
+      color: white;
+      font-size: 0.88rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border: 1px solid #ffe08a;
+      border-left: 5px solid var(--yellow);
+      border-radius: var(--radius);
+      background: #fff9df;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-card {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 8px 22px rgba(24, 39, 75, 0.04);
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .daily-panel {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin: 0 0 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .daily-title {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+
+    .daily-copy {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .streak-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .streak-card {
+      padding: 10px;
+      border-radius: var(--radius);
+      background: #f8fbff;
+      border: 1px solid #e0e8f3;
+    }
+
+    .streak-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .streak-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    .history-area {
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(24px, 1fr));
+      gap: 7px;
+      align-items: end;
+    }
+
+    .history-day {
+      min-width: 0;
+      display: grid;
+      gap: 5px;
+      justify-items: center;
+    }
+
+    .history-bar {
+      width: 100%;
+      min-height: 14px;
+      border-radius: 5px;
+      background: #e8eef7;
+      border: 1px solid #d8e2ee;
+    }
+
+    .history-bar.level-1 {
+      background: #bfdbfe;
+      border-color: #93c5fd;
+    }
+
+    .history-bar.level-2 {
+      background: #60a5fa;
+      border-color: #3b82f6;
+    }
+
+    .history-bar.level-3 {
+      background: #2563eb;
+      border-color: #1d4ed8;
+    }
+
+    .history-label {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .history-summary {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-button {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab-button.active {
+      background: var(--blue);
+      color: white;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.24);
+    }
+
+    .panel {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .controls,
+    .card,
+    .data-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .control-title {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .card {
+      min-height: 430px;
+      padding: clamp(18px, 4vw, 34px);
+      display: grid;
+      gap: 18px;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .question-label {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .question {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 4.3rem);
+      line-height: 1.15;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .answer-box {
+      display: none;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: #f1f5f9;
+      border: 1px solid #dbe4ee;
+    }
+
+    .answer-box.visible {
+      display: block;
+    }
+
+    .answer-main {
+      margin: 0 0 8px;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .details {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--blue-dark);
+    }
+
+    .secondary {
+      background: #e8eef7;
+      color: #1f2937;
+    }
+
+    .again {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .shaky {
+      background: #fff0cf;
+      color: #8a4f00;
+    }
+
+    .learned {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .perfect {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .quiz-wrap,
+    .typing-wrap,
+    .data-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice {
+      min-height: 54px;
+      padding: 12px;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fbfdff;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .choice.correct {
+      border-color: var(--green);
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .choice.wrong {
+      border-color: var(--red);
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      min-height: 28px;
+      font-weight: 900;
+    }
+
+    .feedback.good {
+      color: #047857;
+    }
+
+    .feedback.bad {
+      color: #b91c1c;
+    }
+
+    .typing-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .data-box {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .data-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .mini-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .notice {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: #eef6ff;
+      color: #1e3a8a;
+      font-weight: 800;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats .stat-card:last-child {
+        grid-column: span 2;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .daily-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 16px, 1120px);
+        padding-top: 12px;
+      }
+
+      .stats,
+      .form-grid,
+      .actions,
+      .typing-row {
+        grid-template-columns: 1fr;
+      }
+
+      .stats .stat-card:last-child {
+        grid-column: auto;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .badge {
+        white-space: normal;
+      }
+
+      .history-grid {
+        grid-template-columns: repeat(7, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <h1 class="brand-title">単語ブースター</h1>
+          <p class="brand-subtitle">単語をフレーズ、例文、長文読解につなげる学習アプリ</p>
+        </div>
+        <span class="badge">CSVで自分の単語帳を育てる</span>
+      </div>
+      <div class="message" id="encourageMessage"></div>
+    </header>
+
+    <section class="stats" aria-label="進捗">
+      <div class="stat-card">
+        <span class="stat-label">登録単語数</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">今日学習した枚数</span>
+        <span class="stat-value" id="statToday">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">覚えた数</span>
+        <span class="stat-value" id="statLearned">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">あやしい数</span>
+        <span class="stat-value" id="statShaky">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">正答率</span>
+        <span class="stat-value" id="statAccuracy">0%</span>
+      </div>
+    </section>
+
+    <section class="daily-panel" aria-label="毎日の記録">
+      <div>
+        <h2 class="daily-title">毎日の積み上げ</h2>
+        <p class="daily-copy">短くても続けた日は、読解力の土台になります。</p>
+        <div class="streak-grid">
+          <div class="streak-card">
+            <span class="streak-label">連続学習</span>
+            <span class="streak-value" id="streakDays">0日</span>
+          </div>
+          <div class="streak-card">
+            <span class="streak-label">最高記録</span>
+            <span class="streak-value" id="bestDay">0枚</span>
+          </div>
+        </div>
+      </div>
+      <div class="history-area">
+        <div class="history-grid" id="historyGrid"></div>
+        <div class="history-summary" id="historySummary">記録はまだありません。</div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="画面切り替え">
+      <button class="tab-button active" data-tab="studyPanel" type="button">学習</button>
+      <button class="tab-button" data-tab="quizPanel" type="button">4択クイズ</button>
+      <button class="tab-button" data-tab="typingPanel" type="button">タイピング</button>
+      <button class="tab-button" data-tab="dataPanel" type="button">データ管理</button>
+    </nav>
+
+    <section class="panel active" id="studyPanel">
+      <div class="layout">
+        <aside class="controls">
+          <h2 class="control-title">学習設定</h2>
+          <div class="form-row">
+            <label for="studyMode">学習モード</label>
+            <select id="studyMode">
+              <option value="wordToMeaning">英単語 → 日本語</option>
+              <option value="meaningToWord">日本語 → 英単語</option>
+              <option value="phraseToMeaning">フレーズ → 意味</option>
+              <option value="cloze">例文穴埋め</option>
+            </select>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="rangeStart">no 開始</label>
+              <input id="rangeStart" type="number" min="1" placeholder="例 1">
+            </div>
+            <div class="form-row">
+              <label for="rangeEnd">no 終了</label>
+              <input id="rangeEnd" type="number" min="1" placeholder="例 100">
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="themeFilter">テーマ</label>
+            <select id="themeFilter"></select>
+          </div>
+          <button class="primary" id="applyFilters" type="button">この条件で学習</button>
+          <p class="hint">範囲とテーマは、学習・クイズ・タイピングに共通で使われます。</p>
+        </aside>
+
+        <article class="card" aria-live="polite">
+          <div class="card-meta" id="cardMeta"></div>
+          <div>
+            <p class="question-label" id="questionLabel">問題</p>
+            <h2 class="question" id="studyQuestion">読み込み中</h2>
+          </div>
+          <div class="answer-box" id="answerBox">
+            <p class="answer-main" id="studyAnswer"></p>
+            <div class="details" id="studyDetails"></div>
+          </div>
+          <button class="primary" id="showAnswer" type="button">答えを見る</button>
+          <div class="actions">
+            <button class="again" data-result="again" type="button">もう一回</button>
+            <button class="shaky" data-result="shaky" type="button">あやしい</button>
+            <button class="learned" data-result="learned" type="button">覚えた</button>
+            <button class="perfect" data-result="perfect" type="button">完璧</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="quizPanel">
+      <div class="layout">
+        <aside class="controls">
+          <h2 class="control-title">4択クイズ</h2>
+          <p class="hint">現在の範囲とテーマから出題します。英単語を見て、日本語の意味を選びます。</p>
+          <button class="primary" id="newQuiz" type="button">次の問題</button>
+        </aside>
+        <article class="card quiz-wrap" aria-live="polite">
+          <div class="card-meta" id="quizMeta"></div>
+          <div>
+            <p class="question-label">英単語</p>
+            <h2 class="question" id="quizQuestion">読み込み中</h2>
+          </div>
+          <div class="choice-grid" id="choiceGrid"></div>
+          <div class="feedback" id="quizFeedback"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="typingPanel">
+      <div class="layout">
+        <aside class="controls">
+          <h2 class="control-title">タイピング練習</h2>
+          <p class="hint">日本語の意味を見て、英単語を入力します。大文字小文字は区別しません。</p>
+          <button class="primary" id="newTyping" type="button">次の問題</button>
+        </aside>
+        <article class="card typing-wrap" aria-live="polite">
+          <div class="card-meta" id="typingMeta"></div>
+          <div>
+            <p class="question-label">日本語の意味</p>
+            <h2 class="question" id="typingQuestion">読み込み中</h2>
+          </div>
+          <div class="typing-row">
+            <input id="typingInput" type="text" autocomplete="off" placeholder="英単語を入力">
+            <button class="primary" id="checkTyping" type="button">判定</button>
+          </div>
+          <div class="data-actions">
+            <button class="secondary" id="showTypingAnswer" type="button">答えを表示</button>
+          </div>
+          <div class="feedback" id="typingFeedback"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="dataPanel">
+      <div class="data-grid">
+        <div class="data-box">
+          <h2 class="control-title">CSVインポート</h2>
+          <p class="hint">CSV列: no, word, meaning, phrase, example, theme, level</p>
+          <input id="csvFile" type="file" accept=".csv,text/csv">
+          <div class="data-actions">
+            <button class="primary" id="importCsv" type="button">CSVを読み込む</button>
+            <button class="secondary" id="downloadSampleCsv" type="button">サンプルCSV</button>
+          </div>
+          <div class="form-row" id="sampleCsvBox" hidden>
+            <label for="sampleCsvText">サンプルCSV本文</label>
+            <textarea id="sampleCsvText" rows="7" readonly></textarea>
+            <p class="hint">ダウンロードが始まらない場合は、この本文をCSVファイルに保存して使えます。</p>
+          </div>
+          <ul class="mini-list">
+            <li>実際の単語データは、この画面からCSVで追加します。</li>
+            <li>同じ no と word のデータは更新されます。</li>
+          </ul>
+        </div>
+
+        <div class="data-box">
+          <h2 class="control-title">JSONバックアップ</h2>
+          <p class="hint">単語データ、復習状態、今日の進捗をまとめて保存・復元できます。</p>
+          <input id="jsonFile" type="file" accept=".json,application/json">
+          <div class="data-actions">
+            <button class="primary" id="exportJson" type="button">JSONエクスポート</button>
+            <button class="secondary" id="importJson" type="button">JSONインポート</button>
+            <button class="danger" id="clearAll" type="button">全データ削除</button>
+          </div>
+        </div>
+
+        <div class="data-box">
+          <h2 class="control-title">現在のデータ</h2>
+          <div class="notice" id="dataStatus">読み込み中</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">英語は才能だけで決まらない。暗記、反復、努力、情熱で伸ばせる。</p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "wordBoosterStateV1";
+    const AUTO_IMPORT_CSV = "target1900_flashcards_import.csv";
+    const todayKey = () => formatDateKey(new Date());
+
+    const sampleWords = [
+      {
+        no: 1,
+        word: "improve",
+        meaning: "向上させる、よくなる",
+        phrase: "improve reading skills",
+        example: "Daily review can improve your reading skills.",
+        theme: "教育",
+        level: "基本"
+      },
+      {
+        no: 2,
+        word: "research",
+        meaning: "研究、調査",
+        phrase: "scientific research",
+        example: "Scientific research helps us understand the world.",
+        theme: "科学技術",
+        level: "基本"
+      },
+      {
+        no: 3,
+        word: "community",
+        meaning: "地域社会、共同体",
+        phrase: "support the local community",
+        example: "Volunteers support the local community.",
+        theme: "社会",
+        level: "基本"
+      },
+      {
+        no: 4,
+        word: "protect",
+        meaning: "守る、保護する",
+        phrase: "protect the environment",
+        example: "We need to protect the environment.",
+        theme: "環境",
+        level: "基本"
+      },
+      {
+        no: 5,
+        word: "confidence",
+        meaning: "自信、信頼",
+        phrase: "build confidence",
+        example: "Small wins build confidence.",
+        theme: "心理",
+        level: "基本"
+      }
+    ];
+
+    const messages = [
+      "覚えた単語は、3か月後の自分を助ける。",
+      "暗記は才能ではなく、情熱と反復で勝てる。",
+      "今日の10分は、長文読解の武器になる。",
+      "フレーズで覚えた単語は、文章の中で使える力になる。",
+      "一回で完璧じゃなくていい。戻ってくるたびに強くなる。"
+    ];
+
+    let state = loadState();
+    let currentCard = null;
+    let quizCard = null;
+    let typingCard = null;
+    let activeTab = "studyPanel";
+
+    const els = {
+      encourageMessage: document.getElementById("encourageMessage"),
+      statTotal: document.getElementById("statTotal"),
+      statToday: document.getElementById("statToday"),
+      statLearned: document.getElementById("statLearned"),
+      statShaky: document.getElementById("statShaky"),
+      statAccuracy: document.getElementById("statAccuracy"),
+      streakDays: document.getElementById("streakDays"),
+      bestDay: document.getElementById("bestDay"),
+      historyGrid: document.getElementById("historyGrid"),
+      historySummary: document.getElementById("historySummary"),
+      studyMode: document.getElementById("studyMode"),
+      rangeStart: document.getElementById("rangeStart"),
+      rangeEnd: document.getElementById("rangeEnd"),
+      themeFilter: document.getElementById("themeFilter"),
+      applyFilters: document.getElementById("applyFilters"),
+      cardMeta: document.getElementById("cardMeta"),
+      questionLabel: document.getElementById("questionLabel"),
+      studyQuestion: document.getElementById("studyQuestion"),
+      answerBox: document.getElementById("answerBox"),
+      studyAnswer: document.getElementById("studyAnswer"),
+      studyDetails: document.getElementById("studyDetails"),
+      showAnswer: document.getElementById("showAnswer"),
+      quizMeta: document.getElementById("quizMeta"),
+      quizQuestion: document.getElementById("quizQuestion"),
+      choiceGrid: document.getElementById("choiceGrid"),
+      quizFeedback: document.getElementById("quizFeedback"),
+      newQuiz: document.getElementById("newQuiz"),
+      newTyping: document.getElementById("newTyping"),
+      typingMeta: document.getElementById("typingMeta"),
+      typingQuestion: document.getElementById("typingQuestion"),
+      typingInput: document.getElementById("typingInput"),
+      checkTyping: document.getElementById("checkTyping"),
+      showTypingAnswer: document.getElementById("showTypingAnswer"),
+      typingFeedback: document.getElementById("typingFeedback"),
+      csvFile: document.getElementById("csvFile"),
+      importCsv: document.getElementById("importCsv"),
+      downloadSampleCsv: document.getElementById("downloadSampleCsv"),
+      sampleCsvBox: document.getElementById("sampleCsvBox"),
+      sampleCsvText: document.getElementById("sampleCsvText"),
+      jsonFile: document.getElementById("jsonFile"),
+      exportJson: document.getElementById("exportJson"),
+      importJson: document.getElementById("importJson"),
+      clearAll: document.getElementById("clearAll"),
+      dataStatus: document.getElementById("dataStatus")
+    };
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return createInitialState();
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        const merged = {
+          words: Array.isArray(parsed.words) ? parsed.words : sampleWords,
+          reviews: parsed.reviews && typeof parsed.reviews === "object" ? parsed.reviews : {},
+          stats: parsed.stats && typeof parsed.stats === "object" ? parsed.stats : defaultStats(),
+          history: parsed.history && typeof parsed.history === "object" ? parsed.history : {},
+          imports: parsed.imports && typeof parsed.imports === "object" ? parsed.imports : {},
+          filters: parsed.filters && typeof parsed.filters === "object" ? parsed.filters : defaultFilters()
+        };
+        migrateDailyStats(merged);
+        removeBundledSamplesAfterAutoImport(merged);
+        return merged;
+      } catch (error) {
+        return createInitialState();
+      }
+    }
+
+    function createInitialState() {
+      return {
+        words: sampleWords.map(normalizeWord),
+        reviews: {},
+        stats: defaultStats(),
+        history: {},
+        imports: {},
+        filters: defaultFilters()
+      };
+    }
+
+    function defaultStats() {
+      return {
+        date: todayKey(),
+        studied: 0,
+        correct: 0,
+        answered: 0
+      };
+    }
+
+    function defaultFilters() {
+      return {
+        start: "",
+        end: "",
+        theme: "all",
+        mode: "wordToMeaning"
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureToday() {
+      if (state.stats.date !== todayKey()) {
+        archiveStats(state.stats);
+        state.stats = defaultStats();
+        saveState();
+      }
+    }
+
+    function formatDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function addDays(date, amount) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + amount);
+      return next;
+    }
+
+    function migrateDailyStats(targetState) {
+      targetState.history = targetState.history && typeof targetState.history === "object" ? targetState.history : {};
+      if (!targetState.stats || typeof targetState.stats !== "object") {
+        targetState.stats = defaultStats();
+      }
+      if (targetState.stats.date && targetState.stats.date !== todayKey()) {
+        archiveStats(targetState.stats, targetState);
+        targetState.stats = defaultStats();
+      }
+      targetState.stats.studied = Math.max(Number(targetState.stats.studied || 0), Number(targetState.stats.answered || 0));
+      targetState.stats.answered = Number(targetState.stats.answered || 0);
+      targetState.stats.correct = Number(targetState.stats.correct || 0);
+      normalizeHistory(targetState);
+      syncTodayHistory(targetState);
+    }
+
+    function archiveStats(stats, targetState = state) {
+      if (!stats || !stats.date) return;
+      const answered = Number(stats.answered || 0);
+      const correct = Number(stats.correct || 0);
+      const studied = Math.max(Number(stats.studied || 0), answered);
+      if (studied === 0 && answered === 0 && correct === 0) return;
+      targetState.history[stats.date] = {
+        studied,
+        answered,
+        correct
+      };
+    }
+
+    function syncTodayHistory(targetState = state) {
+      if (!targetState.history) targetState.history = {};
+      const stats = targetState.stats || defaultStats();
+      const answered = Number(stats.answered || 0);
+      targetState.history[stats.date || todayKey()] = {
+        studied: Math.max(Number(stats.studied || 0), answered),
+        answered,
+        correct: Number(stats.correct || 0)
+      };
+    }
+
+    function normalizeHistory(targetState = state) {
+      if (!targetState.history) targetState.history = {};
+      Object.keys(targetState.history).forEach((key) => {
+        const record = targetState.history[key] || {};
+        const answered = Number(record.answered || 0);
+        targetState.history[key] = {
+          studied: Math.max(Number(record.studied || 0), answered),
+          answered,
+          correct: Number(record.correct || 0)
+        };
+      });
+    }
+
+    function addDailyRecord({ studied = 0, answered = 0, correct = 0 }) {
+      ensureToday();
+      state.stats.studied += studied;
+      state.stats.answered += answered;
+      state.stats.correct += correct;
+      syncTodayHistory();
+    }
+
+    function normalizeWord(item) {
+      return {
+        no: toNumberOrBlank(item.no),
+        word: String(item.word || "").trim(),
+        meaning: String(item.meaning || "").trim(),
+        phrase: String(item.phrase || "").trim(),
+        example: String(item.example || "").trim(),
+        theme: String(item.theme || "").trim() || "未設定",
+        level: String(item.level || "").trim() || "未設定"
+      };
+    }
+
+    function toNumberOrBlank(value) {
+      const text = String(value ?? "").trim();
+      if (!text) return "";
+      const num = Number(text);
+      return Number.isFinite(num) ? num : "";
+    }
+
+    function wordId(word) {
+      return `${word.no || ""}::${word.word.toLowerCase()}`;
+    }
+
+    function getReview(word) {
+      const id = wordId(word);
+      if (!state.reviews[id]) {
+        state.reviews[id] = {
+          status: "new",
+          ease: 1,
+          reviewCount: 0,
+          nextDue: 0,
+          lastResult: ""
+        };
+      }
+      return state.reviews[id];
+    }
+
+    function getFilteredWords() {
+      const start = toNumberOrBlank(state.filters.start);
+      const end = toNumberOrBlank(state.filters.end);
+      return state.words.filter((word) => {
+        const no = Number(word.no);
+        const hasNo = Number.isFinite(no);
+        if (start !== "" && (!hasNo || no < start)) return false;
+        if (end !== "" && (!hasNo || no > end)) return false;
+        if (state.filters.theme !== "all" && word.theme !== state.filters.theme) return false;
+        return true;
+      });
+    }
+
+    function chooseStudyCard() {
+      const pool = getFilteredWords();
+      if (pool.length === 0) return null;
+      const now = Date.now();
+      const sorted = pool
+        .map((word) => ({ word, review: getReview(word), jitter: Math.random() }))
+        .sort((a, b) => {
+          const aDue = a.review.nextDue || 0;
+          const bDue = b.review.nextDue || 0;
+          const aNew = a.review.status === "new" ? -1 : 0;
+          const bNew = b.review.status === "new" ? -1 : 0;
+          if (aNew !== bNew) return aNew - bNew;
+          if ((aDue <= now) !== (bDue <= now)) return aDue <= now ? -1 : 1;
+          if (aDue !== bDue) return aDue - bDue;
+          return a.jitter - b.jitter;
+        });
+      return sorted[0].word;
+    }
+
+    function cardPrompt(word) {
+      const mode = state.filters.mode;
+      if (mode === "meaningToWord") {
+        return {
+          label: "日本語から英単語へ",
+          question: word.meaning || "意味が未入力です",
+          answer: word.word || "英単語が未入力です"
+        };
+      }
+      if (mode === "phraseToMeaning") {
+        return {
+          label: "フレーズから意味へ",
+          question: word.phrase || word.word || "フレーズが未入力です",
+          answer: word.meaning || "意味が未入力です"
+        };
+      }
+      if (mode === "cloze") {
+        return {
+          label: "例文穴埋め",
+          question: makeCloze(word),
+          answer: word.word || "英単語が未入力です"
+        };
+      }
+      return {
+        label: "英単語から日本語へ",
+        question: word.word || "英単語が未入力です",
+        answer: word.meaning || "意味が未入力です"
+      };
+    }
+
+    function makeCloze(word) {
+      if (!word.example || !word.word) return word.example || word.word || "例文が未入力です";
+      const escaped = word.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(escaped, "i");
+      if (re.test(word.example)) {
+        return word.example.replace(re, "_____");
+      }
+      return `${word.example}  /  空所: _____`;
+    }
+
+    function renderStudyCard() {
+      currentCard = chooseStudyCard();
+      els.answerBox.classList.remove("visible");
+
+      if (!currentCard) {
+        els.cardMeta.innerHTML = "";
+        els.questionLabel.textContent = "対象データなし";
+        els.studyQuestion.textContent = "範囲やテーマを変えるか、CSVを読み込んでください。";
+        els.studyAnswer.textContent = "";
+        els.studyDetails.innerHTML = "";
+        setReviewButtonsDisabled(true);
+        return;
+      }
+
+      const prompt = cardPrompt(currentCard);
+      const review = getReview(currentCard);
+      els.cardMeta.innerHTML = metaHtml(currentCard, review);
+      els.questionLabel.textContent = prompt.label;
+      els.studyQuestion.textContent = prompt.question;
+      els.studyAnswer.textContent = prompt.answer;
+      els.studyDetails.innerHTML = detailsHtml(currentCard);
+      setReviewButtonsDisabled(false);
+    }
+
+    function metaHtml(word, review) {
+      const no = word.no === "" ? "no 未設定" : `no ${word.no}`;
+      const status = statusLabel(review.status);
+      return [
+        `<span class="pill">${escapeHtml(no)}</span>`,
+        `<span class="pill">${escapeHtml(word.theme || "未設定")}</span>`,
+        `<span class="pill">${escapeHtml(word.level || "未設定")}</span>`,
+        `<span class="pill">${escapeHtml(status)}</span>`
+      ].join("");
+    }
+
+    function detailsHtml(word) {
+      return [
+        `<div>フレーズ: ${escapeHtml(word.phrase || "未入力")}</div>`,
+        `<div>例文: ${escapeHtml(word.example || "未入力")}</div>`
+      ].join("");
+    }
+
+    function statusLabel(status) {
+      if (status === "again") return "もう一回";
+      if (status === "shaky") return "あやしい";
+      if (status === "learned") return "覚えた";
+      if (status === "perfect") return "完璧";
+      return "未学習";
+    }
+
+    function setReviewButtonsDisabled(disabled) {
+      document.querySelectorAll("[data-result]").forEach((button) => {
+        button.disabled = disabled;
+      });
+      els.showAnswer.disabled = disabled;
+    }
+
+    function applyReview(result) {
+      if (!currentCard) return;
+      const review = getReview(currentCard);
+      const now = Date.now();
+      const intervals = {
+        again: 20 * 1000,
+        shaky: 8 * 60 * 1000,
+        learned: 24 * 60 * 60 * 1000,
+        perfect: 4 * 24 * 60 * 60 * 1000
+      };
+      const easeDelta = {
+        again: -0.2,
+        shaky: -0.05,
+        learned: 0.12,
+        perfect: 0.24
+      };
+      review.status = result;
+      review.ease = Math.max(0.7, Math.min(2.5, Number(review.ease || 1) + easeDelta[result]));
+      review.reviewCount = Number(review.reviewCount || 0) + 1;
+      review.nextDue = now + intervals[result] * review.ease;
+      review.lastResult = result;
+
+      addDailyRecord({
+        studied: 1,
+        answered: 1,
+        correct: result === "learned" || result === "perfect" ? 1 : 0
+      });
+
+      saveState();
+      renderAll();
+      renderStudyCard();
+    }
+
+    function updateFiltersFromInputs() {
+      state.filters.mode = els.studyMode.value;
+      state.filters.start = els.rangeStart.value.trim();
+      state.filters.end = els.rangeEnd.value.trim();
+      state.filters.theme = els.themeFilter.value;
+      saveState();
+    }
+
+    function renderFilterInputs() {
+      els.studyMode.value = state.filters.mode || "wordToMeaning";
+      els.rangeStart.value = state.filters.start || "";
+      els.rangeEnd.value = state.filters.end || "";
+      renderThemeOptions();
+      els.themeFilter.value = state.filters.theme || "all";
+    }
+
+    function renderThemeOptions() {
+      const current = state.filters.theme || "all";
+      const themes = [...new Set(state.words.map((word) => word.theme || "未設定"))].sort((a, b) => a.localeCompare(b, "ja"));
+      els.themeFilter.innerHTML = `<option value="all">すべて</option>` + themes
+        .map((theme) => `<option value="${escapeAttribute(theme)}">${escapeHtml(theme)}</option>`)
+        .join("");
+      if (current !== "all" && themes.includes(current)) {
+        els.themeFilter.value = current;
+      } else {
+        els.themeFilter.value = "all";
+        state.filters.theme = "all";
+      }
+    }
+
+    function renderStats() {
+      ensureToday();
+      const learnedCount = state.words.filter((word) => {
+        const status = getReview(word).status;
+        return status === "learned" || status === "perfect";
+      }).length;
+      const shakyCount = state.words.filter((word) => getReview(word).status === "shaky").length;
+      const accuracy = state.stats.answered ? Math.round((state.stats.correct / state.stats.answered) * 100) : 0;
+      els.statTotal.textContent = state.words.length;
+      els.statToday.textContent = state.stats.studied;
+      els.statLearned.textContent = learnedCount;
+      els.statShaky.textContent = shakyCount;
+      els.statAccuracy.textContent = `${accuracy}%`;
+      renderDailyHistory();
+    }
+
+    function renderDailyHistory() {
+      ensureToday();
+      syncTodayHistory();
+      const days = [];
+      for (let offset = 13; offset >= 0; offset--) {
+        const date = addDays(new Date(), -offset);
+        const key = formatDateKey(date);
+        const record = state.history[key] || { studied: 0, answered: 0, correct: 0 };
+        days.push({ key, date, record });
+      }
+
+      const maxStudied = Math.max(1, ...days.map((day) => Number(day.record.studied || 0)));
+      els.historyGrid.innerHTML = days.map((day) => {
+        const studied = Number(day.record.studied || 0);
+        const ratio = studied / maxStudied;
+        const level = studied === 0 ? 0 : ratio >= 0.7 ? 3 : ratio >= 0.35 ? 2 : 1;
+        const height = studied === 0 ? 14 : 18 + Math.round(ratio * 54);
+        const label = `${day.date.getMonth() + 1}/${day.date.getDate()}`;
+        const title = `${label}: ${studied}枚`;
+        return `
+          <div class="history-day" title="${escapeAttribute(title)}">
+            <div class="history-bar level-${level}" style="height: ${height}px"></div>
+            <span class="history-label">${escapeHtml(label)}</span>
+          </div>
+        `;
+      }).join("");
+
+      const streak = calculateStreak();
+      const best = Math.max(0, ...Object.values(state.history).map((record) => Number(record.studied || 0)));
+      const total14 = days.reduce((sum, day) => sum + Number(day.record.studied || 0), 0);
+      const answered14 = days.reduce((sum, day) => sum + Number(day.record.answered || 0), 0);
+      const correct14 = days.reduce((sum, day) => sum + Number(day.record.correct || 0), 0);
+      const accuracy14 = answered14 ? Math.round((correct14 / answered14) * 100) : 0;
+      els.streakDays.textContent = `${streak}日`;
+      els.bestDay.textContent = `${best}枚`;
+      els.historySummary.textContent = `直近14日: ${total14}枚 / 正答率 ${accuracy14}%`;
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      let cursor = new Date();
+      while (true) {
+        const key = formatDateKey(cursor);
+        const record = state.history[key];
+        if (!record || Number(record.studied || 0) <= 0) break;
+        streak += 1;
+        cursor = addDays(cursor, -1);
+      }
+      return streak;
+    }
+
+    function renderDataStatus() {
+      const filtered = getFilteredWords().length;
+      const themes = [...new Set(state.words.map((word) => word.theme || "未設定"))].length;
+      els.dataStatus.textContent = `登録 ${state.words.length} 件 / 現在の条件 ${filtered} 件 / テーマ ${themes} 種類`;
+    }
+
+    function renderAll() {
+      renderStats();
+      renderFilterInputs();
+      renderDataStatus();
+    }
+
+    function randomWordFromPool() {
+      const pool = getFilteredWords();
+      if (pool.length === 0) return null;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderQuiz() {
+      const pool = getFilteredWords().filter((word) => word.word && word.meaning);
+      quizCard = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+      els.quizFeedback.textContent = "";
+      els.quizFeedback.className = "feedback";
+      els.choiceGrid.innerHTML = "";
+
+      if (!quizCard) {
+        els.quizMeta.innerHTML = "";
+        els.quizQuestion.textContent = "出題できる単語がありません";
+        els.choiceGrid.innerHTML = `<p class="empty">範囲やテーマを変えるか、CSVを読み込んでください。</p>`;
+        return;
+      }
+
+      els.quizMeta.innerHTML = metaHtml(quizCard, getReview(quizCard));
+      els.quizQuestion.textContent = quizCard.word;
+
+      const meanings = unique(pool.map((word) => word.meaning).filter(Boolean));
+      const wrongs = shuffle(meanings.filter((meaning) => meaning !== quizCard.meaning)).slice(0, 3);
+      const choices = shuffle([quizCard.meaning, ...wrongs]);
+      els.choiceGrid.innerHTML = choices.map((choice) => {
+        return `<button class="choice" type="button" data-choice="${escapeAttribute(choice)}">${escapeHtml(choice)}</button>`;
+      }).join("");
+    }
+
+    function checkQuiz(choice, button) {
+      if (!quizCard) return;
+      const correct = choice === quizCard.meaning;
+      document.querySelectorAll(".choice").forEach((item) => {
+        item.disabled = true;
+        if (item.dataset.choice === quizCard.meaning) item.classList.add("correct");
+      });
+      if (!correct) button.classList.add("wrong");
+      els.quizFeedback.textContent = correct ? "正解。意味が見えたら、次は例文でも使える。" : `惜しい。正解は「${quizCard.meaning}」。`;
+      els.quizFeedback.className = `feedback ${correct ? "good" : "bad"}`;
+      addDailyRecord({ studied: 1, answered: 1, correct: correct ? 1 : 0 });
+      saveState();
+      renderStats();
+    }
+
+    function renderTyping() {
+      typingCard = randomWordFromPool();
+      els.typingInput.value = "";
+      els.typingFeedback.textContent = "";
+      els.typingFeedback.className = "feedback";
+
+      if (!typingCard || !typingCard.word || !typingCard.meaning) {
+        els.typingMeta.innerHTML = "";
+        els.typingQuestion.textContent = "出題できる単語がありません";
+        els.typingInput.disabled = true;
+        els.checkTyping.disabled = true;
+        els.showTypingAnswer.disabled = true;
+        return;
+      }
+
+      els.typingMeta.innerHTML = metaHtml(typingCard, getReview(typingCard));
+      els.typingQuestion.textContent = typingCard.meaning;
+      els.typingInput.disabled = false;
+      els.checkTyping.disabled = false;
+      els.showTypingAnswer.disabled = false;
+      els.typingInput.focus();
+    }
+
+    function checkTyping() {
+      if (!typingCard) return;
+      const input = normalizeAnswer(els.typingInput.value);
+      const answer = normalizeAnswer(typingCard.word);
+      const correct = input === answer;
+      els.typingFeedback.textContent = correct ? "正解。書ける単語は読解でも強い。" : `もう少し。正解は ${typingCard.word}`;
+      els.typingFeedback.className = `feedback ${correct ? "good" : "bad"}`;
+      addDailyRecord({ studied: 1, answered: 1, correct: correct ? 1 : 0 });
+      saveState();
+      renderStats();
+    }
+
+    function normalizeAnswer(text) {
+      return String(text || "").trim().toLowerCase();
+    }
+
+    function parseCsv(text) {
+      const clean = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const char = clean[i];
+        const next = clean[i + 1];
+        if (char === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !inQuotes) {
+          if (char === "\r" && next === "\n") i++;
+          row.push(cell);
+          if (row.some((value) => value.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      if (rows.length === 0) return [];
+
+      const headers = rows[0].map((header) => header.trim().toLowerCase());
+      const required = ["no", "word", "meaning", "phrase", "example", "theme", "level"];
+      return rows.slice(1).map((cells) => {
+        const item = {};
+        required.forEach((key) => {
+          const index = headers.indexOf(key);
+          item[key] = index >= 0 ? cells[index] || "" : "";
+        });
+        return normalizeWord(item);
+      }).filter((word) => word.word || word.meaning);
+    }
+
+    function mergeWords(newWords) {
+      const map = new Map(state.words.map((word) => [wordId(word), word]));
+      newWords.forEach((word) => {
+        map.set(wordId(word), word);
+      });
+      state.words = [...map.values()].sort((a, b) => {
+        const aNo = Number(a.no);
+        const bNo = Number(b.no);
+        if (Number.isFinite(aNo) && Number.isFinite(bNo) && aNo !== bNo) return aNo - bNo;
+        return String(a.word).localeCompare(String(b.word));
+      });
+      saveState();
+    }
+
+    async function autoImportCsvOnce() {
+      if (state.imports && state.imports[AUTO_IMPORT_CSV]) return;
+      if (!state.imports) state.imports = {};
+
+      try {
+        const response = await fetch(AUTO_IMPORT_CSV, { cache: "no-store" });
+        if (!response.ok) return;
+        const text = await response.text();
+        const words = parseCsv(text);
+        if (words.length === 0) return;
+        if (isOnlyBundledSamples(state.words)) {
+          state.words = words;
+          saveState();
+        } else {
+          mergeWords(words);
+        }
+        state.imports[AUTO_IMPORT_CSV] = {
+          importedAt: new Date().toISOString(),
+          count: words.length
+        };
+        removeBundledSamplesAfterAutoImport(state);
+        saveState();
+        renderAll();
+        renderStudyCard();
+        renderQuiz();
+        renderTyping();
+      } catch (error) {
+        // Some browsers block fetch() from file:// pages. Manual CSV import still works.
+      }
+    }
+
+    function isOnlyBundledSamples(words) {
+      if (!Array.isArray(words) || words.length !== sampleWords.length) return false;
+      const sampleIds = new Set(sampleWords.map((word) => wordId(normalizeWord(word))));
+      return words.every((word) => sampleIds.has(wordId(word)));
+    }
+
+    function removeBundledSamplesAfterAutoImport(targetState = state) {
+      if (!targetState.imports || !targetState.imports[AUTO_IMPORT_CSV]) return;
+      const sampleIds = new Set(sampleWords.map((word) => wordId(normalizeWord(word))));
+      targetState.words = targetState.words.filter((word) => !sampleIds.has(wordId(word)));
+      sampleIds.forEach((id) => {
+        delete targetState.reviews[id];
+      });
+    }
+
+    function importCsvFile() {
+      const file = els.csvFile.files[0];
+      if (!file) {
+        alert("CSVファイルを選んでください。");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const words = parseCsv(String(reader.result || ""));
+        if (words.length === 0) {
+          alert("読み込める単語がありませんでした。列名を確認してください。");
+          return;
+        }
+        mergeWords(words);
+        renderAll();
+        renderStudyCard();
+        renderQuiz();
+        renderTyping();
+        alert(`${words.length}件のCSVデータを読み込みました。`);
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function exportJson() {
+      const data = JSON.stringify(state, null, 2);
+      downloadText("word-booster-backup.json", data, "application/json");
+    }
+
+    function importJsonFile() {
+      const file = els.jsonFile.files[0];
+      if (!file) {
+        alert("JSONファイルを選んでください。");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!Array.isArray(parsed.words)) {
+            throw new Error("words がありません");
+          }
+          state = {
+            words: parsed.words.map(normalizeWord),
+            reviews: parsed.reviews && typeof parsed.reviews === "object" ? parsed.reviews : {},
+            stats: parsed.stats && typeof parsed.stats === "object" ? parsed.stats : defaultStats(),
+            history: parsed.history && typeof parsed.history === "object" ? parsed.history : {},
+            imports: parsed.imports && typeof parsed.imports === "object" ? parsed.imports : {},
+            filters: parsed.filters && typeof parsed.filters === "object" ? parsed.filters : defaultFilters()
+          };
+          migrateDailyStats(state);
+          saveState();
+          renderAll();
+          renderStudyCard();
+          renderQuiz();
+          renderTyping();
+          alert("JSONをインポートしました。");
+        } catch (error) {
+          alert("JSONを読み込めませんでした。バックアップ形式を確認してください。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function clearAllData() {
+      const ok = confirm("全データを削除します。サンプル5件の初期状態に戻しますか？");
+      if (!ok) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      saveState();
+      renderAll();
+      renderStudyCard();
+      renderQuiz();
+      renderTyping();
+    }
+
+    function downloadSampleCsv() {
+      const header = "no,word,meaning,phrase,example,theme,level";
+      const rows = sampleWords.map((word) => {
+        return [word.no, word.word, word.meaning, word.phrase, word.example, word.theme, word.level]
+          .map(csvEscape)
+          .join(",");
+      });
+      const csv = [header, ...rows].join("\n");
+      els.sampleCsvBox.hidden = false;
+      els.sampleCsvText.value = csv;
+      els.sampleCsvText.textContent = csv;
+      downloadText("sample-words.csv", `\uFEFF${csv}`, "text/csv");
+    }
+
+    function downloadText(filename, text, type) {
+      const blob = new Blob([text], { type: `${type};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function csvEscape(value) {
+      const text = String(value ?? "");
+      if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+      return text;
+    }
+
+    function unique(items) {
+      return [...new Set(items)];
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replace(/`/g, "&#096;");
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".tab-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeTab = button.dataset.tab;
+          document.querySelectorAll(".tab-button").forEach((item) => item.classList.toggle("active", item === button));
+          document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("active", panel.id === activeTab));
+          if (activeTab === "quizPanel") renderQuiz();
+          if (activeTab === "typingPanel") renderTyping();
+        });
+      });
+
+      els.applyFilters.addEventListener("click", () => {
+        updateFiltersFromInputs();
+        renderAll();
+        renderStudyCard();
+        renderQuiz();
+        renderTyping();
+      });
+
+      [els.studyMode, els.rangeStart, els.rangeEnd, els.themeFilter].forEach((input) => {
+        input.addEventListener("change", () => {
+          updateFiltersFromInputs();
+          renderAll();
+          renderStudyCard();
+        });
+      });
+
+      els.showAnswer.addEventListener("click", () => {
+        els.answerBox.classList.add("visible");
+      });
+
+      document.querySelectorAll("[data-result]").forEach((button) => {
+        button.addEventListener("click", () => applyReview(button.dataset.result));
+      });
+
+      els.newQuiz.addEventListener("click", renderQuiz);
+      els.choiceGrid.addEventListener("click", (event) => {
+        const button = event.target.closest(".choice");
+        if (!button || button.disabled) return;
+        checkQuiz(button.dataset.choice, button);
+      });
+
+      els.newTyping.addEventListener("click", renderTyping);
+      els.checkTyping.addEventListener("click", checkTyping);
+      els.typingInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") checkTyping();
+      });
+      els.showTypingAnswer.addEventListener("click", () => {
+        if (!typingCard) return;
+        els.typingFeedback.textContent = `答えは ${typingCard.word}`;
+        els.typingFeedback.className = "feedback";
+      });
+
+      els.importCsv.addEventListener("click", importCsvFile);
+      els.downloadSampleCsv.addEventListener("click", downloadSampleCsv);
+      els.exportJson.addEventListener("click", exportJson);
+      els.importJson.addEventListener("click", importJsonFile);
+      els.clearAll.addEventListener("click", clearAllData);
+    }
+
+    function init() {
+      ensureToday();
+      els.encourageMessage.textContent = messages[Math.floor(Math.random() * messages.length)];
+      bindEvents();
+      renderAll();
+      renderStudyCard();
+      renderQuiz();
+      renderTyping();
+      saveState();
+      autoImportCsvOnce();
+    }
+
+    init();
+  </script>
+</body>
+</html>
